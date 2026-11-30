@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Gestão de Albergue</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; margin-top: 100px; background: #f4f4f4; }
+        .box { background: white; padding: 20px; border: 1px solid #ccc; width: 300px; }
+        input, button { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>Acesso Administrador</h3>
+        <input type="email" id="email" placeholder="E-mail profissional" value="admin@albergue.com">
+        <input type="password" id="senha" placeholder="Senha" value="123456">
+        <button onclick="fazerLogin()">Entrar</button>
+        <p id="msg" style="color: red;"></p>
+    </div>
+
+    <script>
+        async function fazerLogin() {
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+
+            const res = await fetch('api.php?acao=login', {
+                method: 'POST',
+                body: JSON.stringify({ email, senha })
+            });
+            const dados = await res.json();
+
+            if (dados.sucesso) {
+                localStorage.setItem('admin_logado', 'true');
+                window.location.href = 'painel.html';
+            } else {
+                document.getElementById('msg').innerText = dados.mensagem;
+            }
+        }
+    </script>
+</body>
+</html>
