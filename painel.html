@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Administrador - Albergue</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        nav button { padding: 10px; margin-right: 5px; cursor: pointer; }
+        .aba { display: none; border: 1px solid #ccc; padding: 15px; margin-top: 10px; }
+        .ativa { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        .form-grupo { margin-bottom: 15px; background: #f9f9f9; padding: 10px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <h2>Sistema de Gestão do Albergue <button onclick="sair()" style="float:right;">Sair</button></h2>
+
+    <nav>
+        <button onclick="abrirAba('aba-quartos')">1. Quartos</button>
+        <button onclick="abrirAba('aba-camas')">2. Camas (Principal)</button>
+        <button onclick="abrirAba('aba-ca')">3. CA (Info Quartos)</button>
+        <button onclick="abrirAba('aba-clientes')">4. Clientes</button>
+        <button onclick="abrirAba('aba-agendamentos')">5. Agendamentos</button>
+        <button onclick="abrirAba('aba-pagamentos')">6. Pagamentos</button>
+    </nav>
+
+    <!-- ABA 1: QUARTOS -->
+    <div id="aba-quartos" class="aba ativa">
+        <h3>Gerenciar Quartos</h3>
+        <div class="form-grupo">
+            <input type="text" id="quarto-nome" placeholder="Nome/Número do Quarto (Ex: Quarto 01)">
+            <select id="quarto-banheiro">
+                <option value="1">Possui Banheiro Interno</option>
+                <option value="0">Sem Banheiro Interno</option>
+            </select>
+            <input type="number" id="quarto-qtd-banheiro" placeholder="Qtd Banheiros" value="1" min="0">
+            <button onclick="adicionarQuarto()">Adicionar Quarto</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Quarto</th>
+                    <th>Identificação</th>
+                    <th>Banheiro Interno?</th>
+                    <th>Qtd Banheiros</th>
+                    <th>Total de Camas</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-quartos"></tbody>
+        </table>
+    </div>
+
+    <!-- ABA 2: CAMAS -->
+    <div id="aba-camas" class="aba">
+        <h3>Gerenciar Camas (Foco Principal)</h3>
+        <div class="form-grupo">
+            <input type="hidden" id="cama-id">
+            <input type="number" id="cama-quarto-id" placeholder="ID do Quarto">
+            <select id="cama-tipo">
+                <option value="Solteiro">Solteiro</option>
+                <option value="Casal">Casal</option>
+                <option value="Beliche (Parte de Cima)">Beliche (Parte de Cima)</option>
+                <option value="Beliche (Parte de Baixo)">Beliche (Parte de Baixo)</option>
+            </select>
+            <select id="cama-posicao">
+                <option value="Perto da janela">Perto da janela</option>
+                <option value="Perto do banheiro">Perto do banheiro</option>
+                <option value="Perto da porta de saída">Perto da porta de saída</option>
+                <option value="Centro do quarto">Centro do quarto</option>
+            </select>
+            <select id="cama-status">
+                <option value="disponivel">Disponível</option>
+                <option value="ocupada">Ocupada</option>
+                <option value="manutencao">Manutenção</option>
+            </select>
+            <button onclick="salvarCama()">Salvar Cama</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Cama</th>
+                    <th>ID Quarto</th>
+                    <th>Tipo de Cama</th>
+                    <th>Posicionamento</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-camas"></tbody>
+        </table>
+    </div>
+
+    <!-- ABA 3: CA -->
+    <div id="aba-ca" class="aba">
+        <h3>CA - Atualizar Informações do Quarto</h3>
+        <div class="form-grupo">
+            <input type="number" id="ca-quarto-id" placeholder="ID do Quarto para Editar">
+            <input type="text" id="ca-quarto-nome" placeholder="Novo Nome/Número">
+            <select id="ca-banheiro">
+                <option value="1">Com Banheiro</option>
+                <option value="0">Sem Banheiro</option>
+            </select>
+            <input type="number" id="ca-qtd-banheiro" placeholder="Qtd Banheiros">
+            <button onclick="atualizarInfoQuarto()">Atualizar Informações</button>
+        </div>
+        <p><em>Utilize o ID exibido na aba Quartos para atualizar a estrutura física.</em></p>
+    </div>
+
+    <!-- ABA 4: CLIENTES -->
+    <div id="aba-clientes" class="aba">
+        <h3>Clientes (Alocados vs Reservas Futuras)</h3>
+        <div class="form-grupo">
+            <input type="text" id="cliente-nome" placeholder="Nome do Cliente">
+            <input type="email" id="cliente-email" placeholder="E-mail do Cliente">
+            <button onclick="adicionarCliente()">Cadastrar Cliente</button>
+        </div>
+
+        <h4>1. Clientes Alocados Atualmente</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Cliente</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>ID Quarto</th>
+                    <th>ID Cama</th>
+                    <th>ID Agendamento</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-clientes-ativos"></tbody>
+        </table>
+
+        <h4>2. Clientes com Reserva Futura (Ainda não chegou a data)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Cliente</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>ID Quarto</th>
+                    <th>ID Cama</th>
+                    <th>Data Entrada</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-clientes-futuros"></tbody>
+        </table>
+    </div>
+
+    <!-- ABA 5: AGENDAMENTOS -->
+    <div id="aba-agendamentos" class="aba">
+        <h3>Agendamentos (Um ID por reserva de cliente)</h3>
+        <div class="form-grupo">
+            <input type="number" id="ag-cliente-id" placeholder="ID do Cliente">
+            <input type="text" id="ag-camas-ids" placeholder="IDs das Camas (Ex: 1, 2, 5)">
+            <label>Entrada:</label> <input type="date" id="ag-entrada">
+            <label>Saída:</label> <input type="date" id="ag-saida">
+            <select id="ag-status">
+                <option value="ativo">Alocado Agora (Ativo)</option>
+                <option value="futuro">Reserva Futura</option>
+            </select>
+            <button onclick="criarAgendamento()">Criar Agendamento</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Agendamento</th>
+                    <th>ID Cliente</th>
+                    <th>Cliente</th>
+                    <th>IDs das Camas Vinculadas</th>
+                    <th>Entrada</th>
+                    <th>Saída</th>
+                    <th>Status</th>
+                    <th>Atualizar Datas/Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-agendamentos"></tbody>
+        </table>
+    </div>
+
+    <!-- ABA 6: PAGAMENTOS -->
+    <div id="aba-pagamentos" class="aba">
+        <h3>Pagamentos por Cama e Cliente</h3>
+        <div class="form-grupo">
+            <input type="number" id="pag-agendamento-id" placeholder="ID Agendamento">
+            <input type="number" id="pag-cliente-id" placeholder="ID Cliente">
+            <input type="number" id="pag-cama-id" placeholder="ID Cama">
+            <select id="pag-metodo">
+                <option value="Pix">Pix</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Cartão de Débito">Cartão de Débito</option>
+                <option value="Dinheiro">Dinheiro</option>
+            </select>
+            <input type="number" step="0.01" id="pag-valor" placeholder="Valor (R$)">
+            <button onclick="registrarPagamento()">Registrar Pagamento</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Pagamento</th>
+                    <th>ID Agendamento</th>
+                    <th>ID Quarto</th>
+                    <th>ID Cama</th>
+                    <th>ID Cliente</th>
+                    <th>Método</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-pagamentos"></tbody>
+        </table>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
